@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="32dp"
+    android:background="#0D0D1A">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SafeWalk — Teste"
+        android:textColor="#E0E8FF"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Testa o envio de SMS com localização"
+        android:textColor="#445566"
+        android:textSize="13sp"
+        android:layout_marginBottom="40dp" />
+
+    <Button
+        android:id="@+id/btnAbrirPanico"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:text="ABRIR TELA DE PÂNICO"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#C62828" />
+
+</LinearLayout>

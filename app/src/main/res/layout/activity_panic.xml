@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="32dp"
+    android:background="#1A0000">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🚨"
+        android:textSize="64sp"
+        android:layout_gravity="center"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="BOTÃO DE PÂNICO"
+        android:textColor="#EF5350"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_gravity="center"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Sua localização atual será enviada por SMS ao seu contato de emergência."
+        android:textColor="#EF9A9A"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:layout_gravity="center"
+        android:layout_marginBottom="32dp" />
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Pronto para enviar."
+        android:textColor="#AAAAAA"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:layout_gravity="center"
+        android:layout_marginBottom="32dp" />
+
+    <Button
+        android:id="@+id/btnEnviarAlerta"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:text="ENVIAR ALERTA AGORA"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:backgroundTint="#C62828"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnVoltar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="Estou bem — Voltar"
+        android:textColor="#AAAAAA"
+        android:backgroundTint="#2D0000" />
+
+</LinearLayout>
