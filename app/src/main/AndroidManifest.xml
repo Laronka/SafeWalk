@@ -34,6 +34,7 @@
         <activity android:name=".SetupActivity" />
         <activity android:name=".PanicActivity" />
         <activity android:name=".TimerActivity" />
+        <activity android:name=".ContactsActivity" />
 
     </application>
 

@@ -14,9 +14,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-import com.example.walksafe.MainActivity;
-import com.example.walksafe.R;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 public class SetupActivity extends AppCompatActivity {
 
@@ -25,6 +24,7 @@ public class SetupActivity extends AppCompatActivity {
     private TextView tvGpsStatus, tvSmsStatus;
     private Button btnGrantPermissions, btnComecar;
     private TextInputEditText etNome, etTelefone;
+    private TextInputLayout tilNome, tilTelefone;
 
     private boolean gpsGranted = false;
     private boolean smsGranted = false;
@@ -40,6 +40,8 @@ public class SetupActivity extends AppCompatActivity {
         btnComecar          = findViewById(R.id.btnComecar);
         etNome              = findViewById(R.id.etNome);
         etTelefone          = findViewById(R.id.etTelefone);
+        tilNome             = findViewById(R.id.tilNome);
+        tilTelefone         = findViewById(R.id.tilTelefone);
 
         checkCurrentPermissions();
 
@@ -110,14 +112,61 @@ public class SetupActivity extends AppCompatActivity {
         }
     }
 
+    // ─── Validação ────────────────────────────────────────────────
+
+    private boolean validarNome() {
+        String nome = etNome.getText() != null
+                ? etNome.getText().toString().trim() : "";
+
+        if (nome.length() < 3) {
+            tilNome.setError("Digite o nome completo");
+            return false;
+        }
+
+        tilNome.setError(null);
+        return true;
+    }
+
+    private boolean validarTelefone() {
+        String tel = etTelefone.getText() != null
+                ? etTelefone.getText().toString().trim() : "";
+
+        // Remove tudo que não é número
+        String apenasNumeros = tel.replaceAll("[^0-9]", "");
+
+        // Celular brasileiro: DDD (2 dígitos) + 9 + 8 dígitos = 11 dígitos
+        // Fixo brasileiro:    DDD (2 dígitos) + 8 dígitos = 10 dígitos
+        if (apenasNumeros.length() < 10 || apenasNumeros.length() > 11) {
+            tilTelefone.setError("Digite um número brasileiro válido com DDD\nEx: (51) 9 9999-0000");
+            return false;
+        }
+
+        // Verifica se o DDD é válido (11 a 99)
+        int ddd = Integer.parseInt(apenasNumeros.substring(0, 2));
+        if (ddd < 11 || ddd > 99) {
+            tilTelefone.setError("DDD inválido");
+            return false;
+        }
+
+        // Celular deve começar com 9
+        if (apenasNumeros.length() == 11 && apenasNumeros.charAt(2) != '9') {
+            tilTelefone.setError("Celular deve começar com 9 após o DDD");
+            return false;
+        }
+
+        tilTelefone.setError(null);
+        return true;
+    }
+
     // ─── Formulário ───────────────────────────────────────────────
 
     private void checkFormReady() {
         boolean nomeOk = etNome.getText() != null
-                && etNome.getText().toString().trim().length() > 2;
+                && etNome.getText().toString().trim().length() >= 3;
 
-        boolean telOk = etTelefone.getText() != null
-                && etTelefone.getText().toString().trim().length() >= 10;
+        String tel = etTelefone.getText() != null
+                ? etTelefone.getText().toString().replaceAll("[^0-9]", "") : "";
+        boolean telOk = tel.length() >= 10 && tel.length() <= 11;
 
         btnComecar.setEnabled(gpsGranted && smsGranted && nomeOk && telOk);
     }
@@ -125,6 +174,12 @@ public class SetupActivity extends AppCompatActivity {
     // ─── Salvar e avançar ─────────────────────────────────────────
 
     private void saveAndProceed() {
+        // Valida antes de salvar
+        boolean nomeValido = validarNome();
+        boolean telValido  = validarTelefone();
+
+        if (!nomeValido || !telValido) return;
+
         String nome = etNome.getText().toString().trim();
         String tel  = etTelefone.getText().toString().trim();
 

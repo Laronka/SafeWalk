@@ -2,6 +2,7 @@ package com.example.walksafe;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -17,6 +18,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
@@ -28,10 +30,17 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.material.textfield.TextInputEditText;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class TimerActivity extends AppCompatActivity {
 
     private TextView tvTimer, tvTimerSub, tvStatus, tvNomeContato, tvAvatarContato;
-    private Button btnIniciar;
+    private TextView tvContatosSelecionados;
+    private Button btnIniciar, btnSelecionarContatos;
     private TextInputEditText etMinutos;
     private LinearLayout layoutBotoes;
 
@@ -40,8 +49,8 @@ public class TimerActivity extends AppCompatActivity {
     private int selectedMinutes = 0;
     private boolean timerRodando = false;
 
-    private String contatoNome;
-    private String contatoTelefone;
+    private List<Contact> todosContatos = new ArrayList<>();
+    private boolean[] contatosSelecionados;
 
     private long volumeUpPressTime = 0;
     private long volumeDownPressTime = 0;
@@ -52,27 +61,125 @@ public class TimerActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_timer);
 
-        tvTimer         = findViewById(R.id.tvTimer);
-        tvTimerSub      = findViewById(R.id.tvTimerSub);
-        tvStatus        = findViewById(R.id.tvStatus);
-        tvNomeContato   = findViewById(R.id.tvNomeContato);
-        tvAvatarContato = findViewById(R.id.tvAvatarContato);
-        btnIniciar      = findViewById(R.id.btnIniciar);
-        layoutBotoes    = findViewById(R.id.layoutBotoes);
-        etMinutos       = findViewById(R.id.etMinutos);
+        tvTimer                  = findViewById(R.id.tvTimer);
+        tvTimerSub               = findViewById(R.id.tvTimerSub);
+        tvStatus                 = findViewById(R.id.tvStatus);
+        tvNomeContato            = findViewById(R.id.tvNomeContato);
+        tvAvatarContato          = findViewById(R.id.tvAvatarContato);
+        tvContatosSelecionados   = findViewById(R.id.tvContatosSelecionados);
+        btnIniciar               = findViewById(R.id.btnIniciar);
+        btnSelecionarContatos    = findViewById(R.id.btnSelecionarContatos);
+        layoutBotoes             = findViewById(R.id.layoutBotoes);
+        etMinutos                = findViewById(R.id.etMinutos);
+
+        Button btnGerenciarContatos = findViewById(R.id.btnGerenciarContatos);
+        btnGerenciarContatos.setOnClickListener(v ->
+                startActivity(new Intent(this, ContactsActivity.class))
+        );
 
         fusedLocation = LocationServices.getFusedLocationProviderClient(this);
 
-        SharedPreferences prefs = getSharedPreferences("safewalk", Context.MODE_PRIVATE);
-        contatoNome     = prefs.getString("contact_name", "Contato");
-        contatoTelefone = prefs.getString("contact_phone", "");
-
-        tvNomeContato.setText(contatoNome);
-        tvAvatarContato.setText(contatoNome.substring(0, 2).toUpperCase());
-
         btnIniciar.setOnClickListener(v -> iniciarTimer());
+        btnSelecionarContatos.setOnClickListener(v -> abrirSeletorContatos());
 
         aquecerGps();
+    }
+
+    // ─── onResume — recarrega contatos ────────────────────────────
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        carregarContatos();
+    }
+
+    private void carregarContatos() {
+        todosContatos.clear();
+        SharedPreferences prefs = getSharedPreferences("safewalk", Context.MODE_PRIVATE);
+        String json = prefs.getString("contatos_json", "[]");
+
+        try {
+            JSONArray array = new JSONArray(json);
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject obj = array.getJSONObject(i);
+                todosContatos.add(new Contact(
+                        obj.getString("nome"),
+                        obj.getString("telefone")));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // Inicializa seleção — primeiro contato selecionado por padrão
+        contatosSelecionados = new boolean[todosContatos.size()];
+        if (todosContatos.size() > 0) {
+            contatosSelecionados[0] = true;
+        }
+
+        atualizarCardContato();
+    }
+
+    private void atualizarCardContato() {
+        if (todosContatos.isEmpty()) {
+            tvNomeContato.setText("Sem contato");
+            tvAvatarContato.setText("?");
+            tvContatosSelecionados.setText("Cadastre um contato");
+            return;
+        }
+
+        // Conta selecionados
+        List<String> nomesSelecionados = new ArrayList<>();
+        for (int i = 0; i < todosContatos.size(); i++) {
+            if (contatosSelecionados[i]) {
+                nomesSelecionados.add(todosContatos.get(i).nome);
+            }
+        }
+
+        if (nomesSelecionados.isEmpty()) {
+            tvNomeContato.setText("Nenhum selecionado");
+            tvAvatarContato.setText("?");
+            tvContatosSelecionados.setText("Toque em Alterar para selecionar");
+        } else if (nomesSelecionados.size() == 1) {
+            tvNomeContato.setText(nomesSelecionados.get(0));
+            tvAvatarContato.setText(nomesSelecionados.get(0).substring(0, 2).toUpperCase());
+            tvContatosSelecionados.setText("1 contato selecionado");
+        } else {
+            tvNomeContato.setText(nomesSelecionados.get(0) + " e outros");
+            tvAvatarContato.setText(nomesSelecionados.get(0).substring(0, 2).toUpperCase());
+            tvContatosSelecionados.setText(nomesSelecionados.size() + " contatos selecionados");
+        }
+    }
+
+    // ─── Popup seletor de contatos ────────────────────────────────
+
+    private void abrirSeletorContatos() {
+        if (todosContatos.isEmpty()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Sem contatos")
+                    .setMessage("Cadastre um contato de emergência primeiro.")
+                    .setPositiveButton("OK", null)
+                    .show();
+            return;
+        }
+
+        String[] nomes = new String[todosContatos.size()];
+        for (int i = 0; i < todosContatos.size(); i++) {
+            nomes[i] = todosContatos.get(i).nome
+                    + "\n" + todosContatos.get(i).telefone;
+        }
+
+        boolean[] selecaoTemp = contatosSelecionados.clone();
+
+        new AlertDialog.Builder(this)
+                .setTitle("Selecionar contatos")
+                .setMultiChoiceItems(nomes, selecaoTemp,
+                        (dialog, which, isChecked) -> selecaoTemp[which] = isChecked)
+                .setPositiveButton("Confirmar", (dialog, which) -> {
+                    contatosSelecionados = selecaoTemp;
+                    atualizarCardContato();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     // ─── Aquece o GPS ─────────────────────────────────────────────
@@ -99,6 +206,18 @@ public class TimerActivity extends AppCompatActivity {
     // ─── Timer ────────────────────────────────────────────────────
 
     private void iniciarTimer() {
+        // Verifica se tem contato selecionado
+        boolean temSelecionado = false;
+        for (boolean sel : contatosSelecionados) {
+            if (sel) { temSelecionado = true; break; }
+        }
+
+        if (!temSelecionado) {
+            tvStatus.setText("Selecione ao menos um contato!");
+            tvStatus.setTextColor(0xFFF57C00);
+            return;
+        }
+
         String input = etMinutos.getText() != null
                 ? etMinutos.getText().toString().trim() : "";
 
@@ -116,7 +235,6 @@ public class TimerActivity extends AppCompatActivity {
             return;
         }
 
-        // Esconde o teclado
         InputMethodManager imm = (InputMethodManager)
                 getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.hideSoftInputFromWindow(etMinutos.getWindowToken(), 0);
@@ -184,7 +302,7 @@ public class TimerActivity extends AppCompatActivity {
 
         fusedLocation.getLastLocation().addOnSuccessListener(location -> {
             if (location != null) {
-                SmsHelper.enviarAlerta(this, contatoTelefone, contatoNome, location);
+                enviarParaSelecionados(location);
                 resetarTela();
             } else {
                 tvStatus.setText("🚨 Aguardando GPS...");
@@ -200,8 +318,7 @@ public class TimerActivity extends AppCompatActivity {
                                 fusedLocation.removeLocationUpdates(this);
                                 Location loc = result.getLastLocation();
                                 if (loc != null) {
-                                    SmsHelper.enviarAlerta(TimerActivity.this,
-                                            contatoTelefone, contatoNome, loc);
+                                    enviarParaSelecionados(loc);
                                     resetarTela();
                                 } else {
                                     tvStatus.setText("Não foi possível obter GPS.");
@@ -212,13 +329,24 @@ public class TimerActivity extends AppCompatActivity {
         });
     }
 
+    private void enviarParaSelecionados(Location location) {
+        for (int i = 0; i < todosContatos.size(); i++) {
+            if (contatosSelecionados[i]) {
+                SmsHelper.enviarAlerta(this,
+                        todosContatos.get(i).telefone,
+                        todosContatos.get(i).nome,
+                        location);
+            }
+        }
+    }
+
     private void resetarTela() {
         btnIniciar.setVisibility(View.VISIBLE);
         layoutBotoes.setVisibility(View.GONE);
         tvTimer.setText("00:00");
         tvTimer.setTextColor(0xFF4FC3F7);
         tvTimerSub.setText("aguardando");
-        tvStatus.setText("✓ Alerta enviado para " + contatoNome);
+        tvStatus.setText("✓ Alerta enviado!");
         tvStatus.setTextColor(0xFF4CAF50);
         etMinutos.setText("");
     }

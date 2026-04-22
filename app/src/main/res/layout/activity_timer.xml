@@ -7,8 +7,22 @@
     android:background="#0D0D1A"
     android:padding="24dp">
 
+    <!-- Botão contatos no topo -->
+    <Button
+        android:id="@+id/btnGerenciarContatos"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Contatos"
+        android:textSize="11sp"
+        android:backgroundTint="#111122"
+        android:textColor="#4FC3F7"
+        android:layout_gravity="end"
+        android:layout_marginBottom="8dp" />
+
+    <!-- Card contato -->
     <!-- Card contato -->
     <androidx.cardview.widget.CardView
+        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="20dp"
@@ -51,12 +65,23 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvContatosSelecionados"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Contato de emergência"
+                    android:text="Toque para selecionar"
                     android:textColor="#445566"
                     android:textSize="11sp" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/btnSelecionarContatos"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Alterar"
+                android:textSize="11sp"
+                android:backgroundTint="#0A2040"
+                android:textColor="#4FC3F7" />
+
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
