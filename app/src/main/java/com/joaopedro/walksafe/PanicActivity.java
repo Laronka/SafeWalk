@@ -1,4 +1,4 @@
-package com.example.walksafe;
+package com.joaopedro.walksafe;
 
 import android.Manifest;
 import android.content.Context;

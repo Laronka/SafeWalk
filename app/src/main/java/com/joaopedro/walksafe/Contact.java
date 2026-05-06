@@ -1,4 +1,4 @@
-package com.example.walksafe;
+package com.joaopedro.walksafe;
 
 public class Contact {
     public String nome;
